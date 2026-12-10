@@ -3,6 +3,8 @@
 use App\Http\Controllers\Admin\DashboardController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Admin\ActualiteController;
+use App\Http\Controllers\Admin\DocumentController;
+use App\Http\Controllers\Admin\EvenementController;
 /*
 |--------------------------------------------------------------------------
 | Routes de l'espace ADMINISTRATION — fichier de la personne A
@@ -19,5 +21,11 @@ Route::middleware(['auth', 'admin'])
         Route::resource('actualites', ActualiteController::class)
             ->except('show')
             ->parameters(['actualites' => 'actualite']);
-        // directions, appels à projets, messages, comptes...).
+        Route::resource('evenements', EvenementController::class)
+            ->except('show')
+            ->parameters(['evenements' => 'evenement']);
+
+        Route::resource('documents', DocumentController::class)
+            ->except('show')
+            ->parameters(['documents' => 'document']);
     });
