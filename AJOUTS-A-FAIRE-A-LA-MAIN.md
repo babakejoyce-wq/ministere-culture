@@ -1,14 +1,20 @@
-# Deux petits ajouts à faire à la main (fichiers de la personne A)
+# Deux petits ajouts à la main (tes fichiers, personne A)
 
 ## 1. routes/admin.php
 En haut, avec les autres « use » :
-    use App\Http\Controllers\Admin\ActualiteController;
+    use App\Http\Controllers\Admin\DocumentController;
+    use App\Http\Controllers\Admin\EvenementController;
 
-Dans le groupe, à la place du commentaire « A : ajouter ici les CRUD » :
-    Route::resource('actualites', ActualiteController::class)
+Dans le groupe, sous la route des actualités :
+    Route::resource('evenements', EvenementController::class)
         ->except('show')
-        ->parameters(['actualites' => 'actualite']);
+        ->parameters(['evenements' => 'evenement']);
+
+    Route::resource('documents', DocumentController::class)
+        ->except('show')
+        ->parameters(['documents' => 'document']);
 
 ## 2. resources/views/layouts/admin.blade.php
-Dans le <nav>, sous le lien « Tableau de bord » :
-    <a href="{{ route('admin.actualites.index') }}" class="hover:underline">Actualités</a>
+Dans le <nav>, sous le lien « Actualités » :
+    <a href="{{ route('admin.evenements.index') }}" class="hover:underline">Événements</a>
+    <a href="{{ route('admin.documents.index') }}" class="hover:underline">Documents</a>

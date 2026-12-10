@@ -16,6 +16,8 @@
             <nav class="flex flex-col gap-2 text-sm">
                 <a href="{{ route('admin.dashboard') }}" class="hover:underline">Tableau de bord</a>
                 <a href="{{ route('admin.actualites.index') }}" class="hover:underline">Actualités</a>
+                <a href="{{ route('admin.evenements.index') }}" class="hover:underline">Événements</a>
+                <a href="{{ route('admin.documents.index') }}" class="hover:underline">Documents</a>
                 <a href="{{ route('accueil') }}" class="hover:underline mt-4">Voir le site public</a>
             </nav>
 
