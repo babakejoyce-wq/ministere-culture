@@ -2,7 +2,7 @@
 
 use App\Http\Controllers\Admin\DashboardController;
 use Illuminate\Support\Facades\Route;
-
+use App\Http\Controllers\Admin\ActualiteController;
 /*
 |--------------------------------------------------------------------------
 | Routes de l'espace ADMINISTRATION — fichier de la personne A
@@ -16,6 +16,8 @@ Route::middleware(['auth', 'admin'])
     ->group(function () {
         Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
 
-        // A : ajouter ici les CRUD (actualités, événements, documents, galerie,
+        Route::resource('actualites', ActualiteController::class)
+            ->except('show')
+            ->parameters(['actualites' => 'actualite']);
         // directions, appels à projets, messages, comptes...).
     });
