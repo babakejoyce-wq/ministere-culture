@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Public\AccueilController;
+use App\Http\Controllers\Public\ActualiteController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -11,5 +12,11 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', [AccueilController::class, 'index'])->name('accueil');
 
-// B : ajouter ici les autres routes publiques (actualités, agenda, galerie,
+// Actualités
+Route::get('/actualites', [ActualiteController::class, 'index'])->name('actualites.index');
+Route::get('/actualites/{id}', [ActualiteController::class, 'show'])
+    ->whereNumber('id')
+    ->name('actualites.show');
+
+// B : ajouter ici les autres routes publiques (agenda, galerie,
 // documents, appels à projets, contact...).

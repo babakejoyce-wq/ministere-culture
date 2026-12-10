@@ -23,17 +23,19 @@
                 <p class="text-gray-500">Aucune actualité pour le moment.</p>
             @endforelse
         </div>
+                <a href="{{ route('actualites.index') }}" class="btn btn-primary mt-6">Toutes les actualités</a>
     </section>
 
     <section>
         <h2 class="titre-section">Prochains événements</h2>
         <div class="grid gap-5 md:grid-cols-3">
             @forelse ($evenements as $evenement)
-                <article class="carte">
-                    <p class="text-sm font-semibold text-or-600">{{ $evenement->date_debut->format('d/m/Y') }}</p>
-                    <h3 class="mt-1 text-lg font-semibold">{{ $evenement->titre }}</h3>
-                    <p class="mt-2 text-sm text-gray-600">{{ $evenement->lieu }}</p>
-                </article>
+                              <article class="carte">
+                    <h3 class="text-lg font-semibold">
+                        <a href="{{ route('actualites.show', $actualite->id) }}" class="hover:underline">{{ $actualite->titre }}</a>
+                    </h3>
+                    <p class="mt-2 text-sm text-gray-600">{{ $actualite->resume }}</p>
+                </article>  
             @empty
                 <p class="text-gray-500">Aucun événement à venir.</p>
             @endforelse
