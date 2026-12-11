@@ -3,6 +3,7 @@
 use App\Http\Controllers\Public\AccueilController;
 use App\Http\Controllers\Public\ActualiteController;
 use App\Http\Controllers\Public\AgendaController;
+use App\Http\Controllers\Public\AppelProjetController;
 use App\Http\Controllers\Public\ContactController;
 use App\Http\Controllers\Public\DocumentController;
 use App\Http\Controllers\Public\GalerieController;
@@ -44,4 +45,12 @@ Route::post('/contact', [ContactController::class, 'envoyer'])
     ->middleware('throttle:5,1')
     ->name('contact.envoyer');
 
-// B : ajouter ici les appels à projets (appels.index) et la candidature.
+// Appels à projets et candidature en ligne (5 envois par minute au maximum)
+Route::get('/appels-a-projets', [AppelProjetController::class, 'index'])->name('appels.index');
+Route::get('/appels-a-projets/{id}', [AppelProjetController::class, 'show'])
+    ->whereNumber('id')
+    ->name('appels.show');
+Route::post('/appels-a-projets/{id}/candidater', [AppelProjetController::class, 'candidater'])
+    ->whereNumber('id')
+    ->middleware('throttle:5,1')
+    ->name('appels.candidater');
