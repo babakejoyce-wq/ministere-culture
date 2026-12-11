@@ -19,6 +19,8 @@
                 <a href="{{ route('admin.evenements.index') }}" class="hover:underline">Événements</a>
                 <a href="{{ route('admin.documents.index') }}" class="hover:underline">Documents</a>
                 <a href="{{ route('accueil') }}" class="hover:underline mt-4">Voir le site public</a>
+                <a href="{{ route('admin.artistes.index') }}" class="hover:underline">Artistes</a>
+                <a href="{{ route('admin.oeuvres.index') }}" class="hover:underline">Œuvres</a>
             </nav>
 
             <form method="POST" action="{{ route('logout') }}" class="mt-8">
