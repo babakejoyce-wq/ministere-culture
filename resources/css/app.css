@@ -1,45 +1,215 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@600;700&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-@layer base {
-    html {
-        scroll-behavior: smooth;
-    }
+/* ==========================================================================
+   Styles de l'espace PUBLIC (charte du ministère) — fichier de la personne B
+   Les polices (Inter, Playfair Display, Material Symbols) sont chargées
+   dans layouts/public.blade.php.
+   ========================================================================== */
 
-    h1, h2, h3 {
-        @apply font-serif text-bordeaux-800;
-    }
+[x-cloak] { display: none !important; }
+
+html { scroll-behavior: smooth; }
+
+.material-symbols-outlined {
+    display: inline-block;
+    width: 1em;
+    height: 1em;
+    line-height: 1 !important;
+    box-sizing: content-box;
+    overflow: hidden;
+    white-space: nowrap;
+    direction: ltr;
+    vertical-align: middle;
 }
 
-@layer components {
-    /* Boutons réutilisables dans toutes les pages publiques */
-    .btn {
-        @apply inline-block rounded-md px-5 py-2.5 text-sm font-semibold transition focus:outline-none focus:ring-2 focus:ring-or-500 focus:ring-offset-2;
-    }
-    .btn-primary {
-        @apply bg-bordeaux-700 text-white hover:bg-bordeaux-800;
-    }
-    .btn-or {
-        @apply bg-or-500 text-bordeaux-900 hover:bg-or-400;
-    }
-    .btn-outline {
-        @apply border border-bordeaux-700 text-bordeaux-700 hover:bg-bordeaux-50;
-    }
-
-    /* Carte réutilisable (actualités, événements, œuvres...) */
-    .carte {
-        @apply rounded-lg border border-gray-200 bg-white p-5 shadow-sm transition hover:shadow-md;
-    }
-
-    /* Petit titre de section avec filet doré */
-    .titre-section {
-        @apply mb-6 border-b-2 border-or-500 pb-2 text-2xl font-bold;
-    }
-
-    [x-cloak] {
-    display: none !important;
+/* Curseur avec halo doré discret (ordinateur) */
+#cursor-halo {
+    position: fixed;
+    width: 260px;
+    height: 260px;
+    border-radius: 9999px;
+    pointer-events: none;
+    z-index: 40;
+    background: radial-gradient(circle, rgba(201, 162, 39, 0.14) 0%, rgba(201, 162, 39, 0) 70%);
+    transform: translate3d(-50%, -50%, 0);
+    opacity: 0;
+    transition: opacity 0.3s ease;
 }
+
+/* En-tête fixe qui prend un fond flou au défilement */
+#site-header {
+    transition: background-color 0.35s ease, padding 0.35s ease, box-shadow 0.35s ease, backdrop-filter 0.35s ease;
+}
+#site-header.scrolled {
+    background-color: rgba(64, 0, 19, 0.88);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 10px 30px rgba(64, 0, 19, 0.25);
+    border-bottom: 1px solid rgba(201, 162, 39, 0.28);
+}
+
+/* Brillance dorée au survol des boutons */
+.btn-shine { position: relative; overflow: hidden; }
+.btn-shine::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translateX(-110%) skewX(-20deg);
+    background: linear-gradient(90deg, transparent, rgba(236, 194, 70, 0.38), transparent);
+    transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
+}
+.btn-shine:hover::after { transform: translateX(120%) skewX(-20deg); }
+
+/* Bordure dorée qui se dessine au survol */
+.gold-draw-card { position: relative; }
+.gold-draw-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(120deg, #C9A227, #ECC246, #C9A227);
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    opacity: 0;
+    transition: opacity 0.35s ease;
+    pointer-events: none;
+}
+.gold-draw-card:hover::before { opacity: 1; }
+
+/* Apparition lettre par lettre (titre du héro) */
+.hero-char {
+    display: inline-block;
+    opacity: 0;
+    transform: translateY(16px);
+    animation: charReveal 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+@keyframes charReveal { to { opacity: 1; transform: translateY(0); } }
+
+/* Cartes 3D flottantes */
+.float-card-wrap { perspective: 1000px; }
+.float-card {
+    transform-style: preserve-3d;
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease, border-color 0.3s ease;
+    animation: gentleFloat 6s ease-in-out infinite;
+}
+.float-card:hover {
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35), 0 0 24px rgba(201, 162, 39, 0.35);
+    border-color: #ECC246;
+}
+.float-card.delay-1 { animation-delay: -1s; }
+.float-card.delay-2 { animation-delay: -2.2s; }
+.float-card.delay-3 { animation-delay: -3.4s; }
+.float-card.delay-4 { animation-delay: -4.5s; }
+.float-card.delay-5 { animation-delay: -5.2s; }
+@keyframes gentleFloat {
+    0%, 100% { transform: translateY(0px) rotate(-0.8deg); }
+    50% { transform: translateY(-10px) rotate(0.8deg); }
+}
+
+/* Étoiles scintillantes */
+.star-twinkle {
+    animation: twinkle 4s ease-in-out infinite;
+    transform-box: fill-box;
+    transform-origin: center;
+}
+@keyframes twinkle {
+    0%, 100% { opacity: 0.35; transform: scale(0.9); }
+    50% { opacity: 1; transform: scale(1.2); }
+}
+
+/* Bande de défilement horizontal infini (secteurs) */
+.marquee-track {
+    display: flex;
+    width: max-content;
+    animation: marqueeScroll 32s linear infinite;
+}
+.marquee-wrap:hover .marquee-track { animation-play-state: paused; }
+@keyframes marqueeScroll {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+}
+
+/* Aperçu vidéo animé au survol */
+.video-card .video-progress-bar {
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 2.2s linear;
+}
+.video-card:hover .video-progress-bar { transform: scaleX(1); }
+.video-pulse { animation: pulseRing 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
+@keyframes pulseRing {
+    0% { transform: scale(1); opacity: 0.75; }
+    70% { transform: scale(1.32); opacity: 0; }
+    100% { transform: scale(1.32); opacity: 0; }
+}
+
+/* Dégradé animé bordeaux-or */
+.animated-gradient-banner {
+    background: linear-gradient(125deg, #400013, #6B1A2E, #755B00, #6B1A2E);
+    background-size: 240% 240%;
+    animation: gradientShift 10s ease infinite;
+}
+@keyframes gradientShift {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+}
+
+/* Accordéon : le + tourne en × */
+details summary::-webkit-details-marker { display: none; }
+details[open] .accordion-plus { transform: rotate(45deg); }
+
+/* Apparition au défilement */
+.reveal-on-scroll {
+    opacity: 0;
+    transform: translateY(22px);
+    transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.reveal-on-scroll.is-visible { opacity: 1; transform: translateY(0); }
+.reveal-left {
+    opacity: 0;
+    transform: translateX(-28px);
+    transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.reveal-left.is-visible { opacity: 1; transform: translateX(0); }
+
+/* Fenêtres modales (<dialog>) */
+dialog::backdrop {
+    background-color: rgba(64, 0, 19, 0.76);
+    backdrop-filter: blur(5px);
+}
+
+/* Écran de chargement : le logo se dessine */
+#page-preloader {
+    transition: opacity 0.45s ease, visibility 0.45s ease;
+}
+#page-preloader.done {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+.logo-stroke-draw {
+    stroke-dasharray: 220;
+    stroke-dashoffset: 220;
+    animation: drawLogo 0.7s ease forwards;
+}
+@keyframes drawLogo { to { stroke-dashoffset: 0; } }
+
+/* Respect strict de prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+    .hero-char, .reveal-on-scroll, .reveal-left {
+        opacity: 1 !important;
+        transform: none !important;
+    }
+    #cursor-halo, #page-preloader { display: none !important; }
 }

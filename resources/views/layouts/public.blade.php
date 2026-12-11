@@ -1,113 +1,165 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" class="scroll-smooth">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title', 'Ministère de la Culture et des Industries Créatives')</title>
     <meta name="description" content="@yield('description', 'Site du Ministère de la Culture et des Industries Créatives : actualités, événements, documents et appels à projets.')">
+
+    {{-- Polices : Inter (texte), Playfair Display (titres), Material Symbols (icônes) --}}
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="flex min-h-screen flex-col bg-creme font-sans text-gray-800">
+<body class="bg-surface font-body text-on-surface antialiased selection:bg-gold-soft selection:text-on-gold-soft">
 
 @php
     // Menu principal. Un lien n'apparaît que si sa route existe déjà :
     // le menu se complète tout seul au fur et à mesure de tes pages.
     $menu = [
-        ['route' => 'accueil',        'libelle' => 'Accueil'],
-        ['route' => 'ministere',      'libelle' => 'Le ministère'],
-        ['route' => 'actualites.index', 'libelle' => 'Actualités'],
-        ['route' => 'agenda',         'libelle' => 'Agenda'],
-        ['route' => 'galerie',        'libelle' => 'Galerie'],
-        ['route' => 'appels.index',   'libelle' => 'Appels à projets'],
-        ['route' => 'documents',      'libelle' => 'Documents'],
-        ['route' => 'contact',        'libelle' => 'Contact'],
+        ['route' => 'accueil',          'actif' => 'accueil',        'libelle' => 'Accueil'],
+        ['route' => 'ministere',        'actif' => 'ministere',      'libelle' => 'Le ministère'],
+        ['route' => 'actualites.index', 'actif' => 'actualites.*',   'libelle' => 'Actualités'],
+        ['route' => 'agenda',           'actif' => 'agenda',         'libelle' => 'Agenda'],
+        ['route' => 'galerie',          'actif' => 'galerie',        'libelle' => 'Galerie'],
+        ['route' => 'documents',        'actif' => 'documents',      'libelle' => 'Documents'],
+        ['route' => 'appels.index',     'actif' => 'appels.*',       'libelle' => 'Appels à projets'],
+        ['route' => 'contact',          'actif' => 'contact',        'libelle' => 'Contact'],
     ];
     $menu = array_filter($menu, fn ($lien) => Route::has($lien['route']));
 @endphp
 
-    {{-- Bandeau fin du haut --}}
-    <div class="bg-bordeaux-900 text-xs text-or-100">
-        <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-1.5">
-            <span>Projet pédagogique — contenus fictifs</span>
-            <a href="{{ route('login') }}" class="hover:text-white hover:underline">Espace administration</a>
-        </div>
-    </div>
+<div class="relative flex min-h-screen flex-col overflow-x-hidden">
 
-    {{-- En-tête et navigation --}}
-    <header class="border-b-4 border-or-500 bg-white shadow-sm" x-data="{ ouvert: false }">
-        <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-4">
-            <a href="{{ route('accueil') }}" class="flex items-center gap-3">
-                <x-logo-ministere class="h-12 w-12 shrink-0" />
-                <span class="font-serif leading-tight text-bordeaux-800">
-                    <span class="block text-lg font-bold">Ministère de la Culture</span>
-                    <span class="block text-sm">et des Industries Créatives</span>
+    {{-- Écran de chargement (uniquement sur les pages qui le demandent, ex. l'accueil) --}}
+    @yield('preloader')
+
+    {{-- Barre de progression de lecture --}}
+    <div id="reading-progress" class="fixed left-0 top-0 z-50 h-1 w-0 bg-gold transition-none" aria-hidden="true"></div>
+
+    {{-- Halo doré qui suit le curseur (ordinateur) --}}
+    <div id="cursor-halo" class="hidden lg:block" aria-hidden="true"></div>
+
+    {{-- En-tête fixe : prend un fond flou au défilement --}}
+    <header id="site-header" class="fixed inset-x-0 top-0 z-40 bg-primary-deep/70 px-gutter-lg py-gutter-md lg:px-gutter-xl">
+        <div class="mx-auto flex max-w-7xl items-center justify-between gap-gutter-md">
+            <a href="{{ route('accueil') }}" class="group flex items-center gap-gutter-sm rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold">
+                <x-logo-ministere class="h-[42px] w-[42px] shrink-0 transition-transform duration-state-change group-hover:scale-105" aria-hidden="true" />
+                <span class="leading-tight">
+                    <span class="block font-headline text-label-lg text-gold">Ministère de la Culture</span>
+                    <span class="block font-body text-label-sm text-on-primary/80">Industries Créatives</span>
                 </span>
             </a>
 
-            {{-- Bouton menu mobile --}}
-            <button type="button" @click="ouvert = !ouvert" class="rounded-md p-2 text-bordeaux-800 hover:bg-bordeaux-50 lg:hidden" aria-label="Ouvrir le menu" :aria-expanded="ouvert">
-                <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path x-show="!ouvert" stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16"/>
-                    <path x-show="ouvert" x-cloak stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/>
-                </svg>
-            </button>
-
             {{-- Menu ordinateur --}}
-            <nav class="hidden items-center gap-1 lg:flex" aria-label="Navigation principale">
+            <nav aria-label="Navigation principale" class="hidden items-center gap-gutter-lg xl:flex">
                 @foreach ($menu as $lien)
-                    <a href="{{ route($lien['route']) }}"
-                       class="rounded-md px-3 py-2 text-sm font-medium transition hover:bg-bordeaux-50 hover:text-bordeaux-700
-                              {{ request()->routeIs($lien['route']) ? 'bg-bordeaux-50 text-bordeaux-700' : 'text-gray-700' }}">
-                        {{ $lien['libelle'] }}
-                    </a>
+                    @if (request()->routeIs($lien['actif']))
+                        <a href="{{ route($lien['route']) }}" aria-current="page" class="border-b-2 border-gold pb-1 font-label text-label-lg text-gold">{{ $lien['libelle'] }}</a>
+                    @else
+                        <a href="{{ route($lien['route']) }}" class="font-label text-label-lg text-on-primary/90 transition-colors duration-state-change hover:text-gold">{{ $lien['libelle'] }}</a>
+                    @endif
                 @endforeach
             </nav>
-        </div>
 
-        {{-- Menu mobile --}}
-        <nav x-show="ouvert" x-cloak class="border-t border-gray-200 lg:hidden" aria-label="Navigation mobile">
-            <div class="mx-auto max-w-6xl space-y-1 px-4 py-3">
-                @foreach ($menu as $lien)
-                    <a href="{{ route($lien['route']) }}"
-                       class="block rounded-md px-3 py-2 text-sm font-medium text-gray-700 hover:bg-bordeaux-50 hover:text-bordeaux-700">
-                        {{ $lien['libelle'] }}
-                    </a>
-                @endforeach
-            </div>
-        </nav>
+            {{-- Bouton menu mobile --}}
+            <button type="button" onclick="document.getElementById('mobile-nav-drawer').showModal()" aria-label="Ouvrir le menu"
+                    class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-gold/50 text-gold transition-colors hover:bg-primary xl:hidden">
+                <span class="material-symbols-outlined" aria-hidden="true">menu</span>
+            </button>
+        </div>
     </header>
 
-    {{-- Contenu de la page --}}
-    <main class="mx-auto w-full max-w-6xl flex-1 px-4 py-10">
+    {{-- Tiroir de navigation mobile --}}
+    <dialog id="mobile-nav-drawer" aria-labelledby="drawer-title"
+            class="m-0 ml-auto h-full w-full max-w-xs border-l border-gold/40 bg-primary-deep p-gutter-lg text-on-primary-deep">
+        <div class="mb-gutter-lg flex items-center justify-between border-b border-gold/30 pb-gutter-md">
+            <h2 id="drawer-title" class="font-headline text-title-md text-gold">Menu</h2>
+            <button type="button" onclick="this.closest('dialog').close()" aria-label="Fermer le menu"
+                    class="inline-flex h-9 w-9 items-center justify-center rounded-full text-on-primary-deep hover:bg-primary">
+                <span class="material-symbols-outlined" aria-hidden="true">close</span>
+            </button>
+        </div>
+        <nav class="flex flex-col gap-gutter-sm" aria-label="Navigation mobile">
+            @foreach ($menu as $lien)
+                <a href="{{ route($lien['route']) }}"
+                   class="rounded px-gutter-md py-gutter-sm font-label text-label-lg {{ request()->routeIs($lien['actif']) ? 'bg-primary text-gold' : 'hover:bg-primary' }}">
+                    {{ $lien['libelle'] }}
+                </a>
+            @endforeach
+        </nav>
+    </dialog>
+
+    {{-- Contenu de la page : chaque page gère sa propre bannière et ses marges --}}
+    <main class="flex-1">
         @yield('content')
     </main>
 
     {{-- Pied de page --}}
-    <footer class="mt-10 bg-bordeaux-900 text-or-100">
-        <div class="mx-auto grid max-w-6xl gap-8 px-4 py-10 md:grid-cols-3">
+    <footer class="relative overflow-hidden border-t border-gold/30 bg-primary-deep px-gutter-lg pb-gutter-xl pt-section-sm text-on-primary lg:px-gutter-xl">
+        <svg class="pointer-events-none absolute inset-0 h-full w-full opacity-25" viewBox="0 0 1200 320" fill="none" aria-hidden="true">
+            <line x1="80" y1="60" x2="220" y2="110" stroke="#C9A227" stroke-width="1"/>
+            <line x1="220" y1="110" x2="340" y2="45" stroke="#C9A227" stroke-width="1"/>
+            <line x1="860" y1="220" x2="1040" y2="140" stroke="#C9A227" stroke-width="1"/>
+            <circle cx="80" cy="60" r="2.5" fill="#ECC246"/>
+            <circle cx="220" cy="110" r="3" fill="#C9A227"/>
+            <circle cx="340" cy="45" r="2" fill="#ECC246"/>
+            <circle cx="860" cy="220" r="2.5" fill="#C9A227"/>
+            <circle cx="1040" cy="140" r="3" fill="#ECC246"/>
+        </svg>
+
+        <div class="relative z-10 mx-auto grid max-w-7xl grid-cols-1 gap-gutter-xl border-b border-gold/25 pb-gutter-xl md:grid-cols-3">
             <div>
-                <p class="font-serif text-lg font-bold text-white">Ministère de la Culture et des Industries Créatives</p>
-                <p class="mt-2 text-sm">Musique et spectacle vivant, cinéma et animation, manga et bande dessinée, édition, mode et design, jeux vidéo, droits d'auteur.</p>
+                <div class="mb-gutter-md flex items-center gap-gutter-sm">
+                    <x-logo-ministere class="h-9 w-9" aria-hidden="true" />
+                    <span class="font-headline text-title-md text-gold">Ministère de la Culture</span>
+                </div>
+                <p class="max-w-sm text-body-sm text-on-primary/80">
+                    Ministère de la Culture et des Industries Créatives (fictif) — 12, avenue des Arts, Cité de la Création. Adresse inventée pour le projet.
+                </p>
             </div>
+
             <div>
-                <p class="font-semibold text-white">Navigation</p>
-                <ul class="mt-2 space-y-1 text-sm">
+                <h3 class="mb-gutter-md font-headline text-title-md text-gold">Navigation</h3>
+                <ul class="grid grid-cols-2 gap-gutter-sm text-body-sm">
                     @foreach ($menu as $lien)
-                        <li><a href="{{ route($lien['route']) }}" class="hover:text-white hover:underline">{{ $lien['libelle'] }}</a></li>
+                        <li><a href="{{ route($lien['route']) }}" class="transition-colors hover:text-gold">{{ $lien['libelle'] }}</a></li>
                     @endforeach
                 </ul>
             </div>
+
             <div>
-                <p class="font-semibold text-white">Administration</p>
-                <p class="mt-2 text-sm"><a href="{{ route('login') }}" class="hover:text-white hover:underline">Connexion à l'espace administration</a></p>
+                <h3 class="mb-gutter-md font-headline text-title-md text-gold">Ressources</h3>
+                <p class="mb-gutter-sm text-body-sm text-on-primary/80">Données ouvertes · Espace presse</p>
+                <ul class="space-y-gutter-sm text-body-sm">
+                    @if (Route::has('contact'))
+                        <li>
+                            <a href="{{ route('contact') }}" class="inline-flex items-center gap-gutter-xs text-label-lg text-gold hover:underline">
+                                <span>Contacter nos services</span>
+                                <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+                            </a>
+                        </li>
+                    @endif
+                    <li><a href="{{ route('login') }}" class="text-on-primary/80 transition-colors hover:text-gold">Espace administration</a></li>
+                </ul>
             </div>
         </div>
-        <div class="border-t border-bordeaux-700">
-            <p class="mx-auto max-w-6xl px-4 py-4 text-xs">
-                Site réalisé dans un cadre pédagogique. Les contenus sont fictifs et ne reflètent pas les informations officielles.
-            </p>
+
+        <div class="relative z-10 mx-auto flex max-w-7xl flex-col items-center justify-between gap-gutter-md pt-gutter-lg text-body-sm text-on-primary/75 sm:flex-row">
+            <p>Site réalisé dans un cadre pédagogique. Les contenus sont fictifs et ne reflètent pas les informations officielles.</p>
+            <p>© 2026 Ministère de la Culture et des Industries Créatives</p>
         </div>
     </footer>
+
+    {{-- Bouton « retour en haut » --}}
+    <button id="back-to-top" type="button" aria-label="Retour en haut de page"
+            class="pointer-events-none fixed bottom-6 right-6 z-40 flex h-12 w-12 translate-y-4 items-center justify-center rounded-full border border-gold bg-primary text-gold opacity-0 shadow-lg transition-all duration-300 hover:scale-110 hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold">
+        <span class="material-symbols-outlined" aria-hidden="true">arrow_upward</span>
+    </button>
+</div>
 
 </body>
 </html>
