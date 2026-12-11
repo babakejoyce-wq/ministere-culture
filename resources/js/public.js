@@ -179,4 +179,58 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('video-modal-meta').textContent = meta;
         dlg.showModal();
     };
+
+    // 8. Cartes qui se retournent (clic ou clavier)
+    document.querySelectorAll('.flip-card').forEach((card) => {
+        card.addEventListener('click', () => card.classList.toggle('flipped'));
+        card.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                card.classList.toggle('flipped');
+            }
+        });
+    });
+
+    // 9. Galerie : visionneuse plein écran (éléments [data-lb-item])
+    const lbDialog = document.getElementById('gallery-lightbox');
+    if (lbDialog) {
+        const items = Array.from(document.querySelectorAll('[data-lb-item]'));
+        let courant = 0;
+
+        const afficher = () => {
+            const el = items[courant];
+            if (!el) return;
+            document.getElementById('lb-title').textContent = el.dataset.title || '';
+            document.getElementById('lb-sub').textContent = el.dataset.sub || '';
+            document.getElementById('lb-text').textContent = el.dataset.text || '';
+            document.getElementById('lb-count').textContent = (courant + 1) + ' / ' + items.length;
+            const img = document.getElementById('lb-img');
+            const vide = document.getElementById('lb-placeholder');
+            if (el.dataset.image) {
+                img.src = el.dataset.image;
+                img.alt = el.dataset.title || '';
+                img.classList.remove('hidden');
+                vide.classList.add('hidden');
+            } else {
+                img.classList.add('hidden');
+                vide.classList.remove('hidden');
+            }
+        };
+        const ouvrir = (i) => { courant = i; afficher(); lbDialog.showModal(); };
+        const pas = (d) => { courant = (courant + d + items.length) % items.length; afficher(); };
+
+        items.forEach((el, i) => {
+            el.addEventListener('click', () => ouvrir(i));
+            el.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); ouvrir(i); }
+            });
+        });
+        document.getElementById('lb-prev')?.addEventListener('click', () => pas(-1));
+        document.getElementById('lb-next')?.addEventListener('click', () => pas(1));
+        document.getElementById('lb-close')?.addEventListener('click', () => lbDialog.close());
+        lbDialog.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft') pas(-1);
+            if (e.key === 'ArrowRight') pas(1);
+        });
+    }
 });

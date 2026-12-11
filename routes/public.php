@@ -3,6 +3,10 @@
 use App\Http\Controllers\Public\AccueilController;
 use App\Http\Controllers\Public\ActualiteController;
 use App\Http\Controllers\Public\AgendaController;
+use App\Http\Controllers\Public\ContactController;
+use App\Http\Controllers\Public\DocumentController;
+use App\Http\Controllers\Public\GalerieController;
+use App\Http\Controllers\Public\MinistereController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -13,6 +17,9 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', [AccueilController::class, 'index'])->name('accueil');
 
+// Le ministère (mission, organigramme, valeurs)
+Route::get('/le-ministere', [MinistereController::class, 'index'])->name('ministere');
+
 // Actualités
 Route::get('/actualites', [ActualiteController::class, 'index'])->name('actualites.index');
 Route::get('/actualites/{id}', [ActualiteController::class, 'show'])
@@ -22,5 +29,19 @@ Route::get('/actualites/{id}', [ActualiteController::class, 'show'])
 // Agenda
 Route::get('/agenda', [AgendaController::class, 'index'])->name('agenda');
 
-// B : ajouter ici les autres routes publiques (le ministère, galerie,
-// documents, appels à projets, contact...).
+// Galerie (œuvres et artistes)
+Route::get('/galerie', [GalerieController::class, 'index'])->name('galerie');
+
+// Documents officiels
+Route::get('/documents', [DocumentController::class, 'index'])->name('documents');
+Route::get('/documents/{id}/telecharger', [DocumentController::class, 'telecharger'])
+    ->whereNumber('id')
+    ->name('documents.telecharger');
+
+// Contact : le POST est limité à 5 envois par minute (anti-spam)
+Route::get('/contact', [ContactController::class, 'index'])->name('contact');
+Route::post('/contact', [ContactController::class, 'envoyer'])
+    ->middleware('throttle:5,1')
+    ->name('contact.envoyer');
+
+// B : ajouter ici les appels à projets (appels.index) et la candidature.
