@@ -24,7 +24,8 @@
             @endforelse
         </div>
                 <a href="{{ route('actualites.index') }}" class="btn btn-primary mt-6">Toutes les actualités</a>
-    </section>
+                        <
+    
 
     <section>
         <h2 class="titre-section">Prochains événements</h2>
@@ -40,5 +41,6 @@
                 <p class="text-gray-500">Aucun événement à venir.</p>
             @endforelse
         </div>
+        </section>a href="{{ route('agenda') }}" class="btn btn-primary mt-6">Voir tout l'agenda</a>
     </section>
 @endsection
