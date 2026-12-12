@@ -5,7 +5,6 @@ use App\Http\Controllers\Public\ActualiteController;
 use App\Http\Controllers\Public\AgendaController;
 use Illuminate\Support\Facades\Route;
 
-
 /*
 |--------------------------------------------------------------------------
 | Routes de l'espace PUBLIC — fichier de la personne B
@@ -20,12 +19,8 @@ Route::get('/actualites/{id}', [ActualiteController::class, 'show'])
     ->whereNumber('id')
     ->name('actualites.show');
 
-
-    // Agenda
+// Agenda
 Route::get('/agenda', [AgendaController::class, 'index'])->name('agenda');
 
-// B : ajouter ici les autres routes publiques (galerie, documents,
-// appels à projets, contact...).
-
-// B : ajouter ici les autres routes publiques (agenda, galerie,
+// B : ajouter ici les autres routes publiques (le ministère, galerie,
 // documents, appels à projets, contact...).
