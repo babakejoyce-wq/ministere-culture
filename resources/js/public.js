@@ -233,4 +233,40 @@ document.addEventListener('DOMContentLoaded', () => {
             if (e.key === 'ArrowRight') pas(1);
         });
     }
+
+    // 10. Formulaire en étapes avec barre de progression ([data-stepper])
+    document.querySelectorAll('[data-stepper]').forEach((form) => {
+        const panels = Array.from(form.querySelectorAll('[data-step]'));
+        const label = form.querySelector('[data-step-label]');
+        const pct = form.querySelector('[data-step-pct]');
+        const bar = form.querySelector('[data-step-bar]');
+        let courant = Math.min(Math.max(parseInt(form.dataset.startStep || '1', 10) - 1, 0), panels.length - 1);
+
+        const afficher = () => {
+            panels.forEach((panel, i) => {
+                panel.classList.toggle('hidden', i !== courant);
+                panel.classList.toggle('flex', i === courant);
+            });
+            const pourcent = Math.round(((courant + 1) / panels.length) * 100);
+            if (label) label.textContent = 'Étape ' + (courant + 1) + ' sur ' + panels.length + ' · ' + (panels[courant].dataset.titre || '');
+            if (pct) pct.textContent = pourcent + ' %';
+            if (bar) bar.style.width = pourcent + '%';
+        };
+
+        form.querySelectorAll('[data-step-next]').forEach((btn) => btn.addEventListener('click', () => {
+            // On ne passe à l'étape suivante que si les champs de l'étape sont valides
+            const champs = panels[courant].querySelectorAll('input, textarea, select');
+            for (const champ of champs) {
+                if (!champ.reportValidity()) return;
+            }
+            courant = Math.min(courant + 1, panels.length - 1);
+            afficher();
+        }));
+        form.querySelectorAll('[data-step-prev]').forEach((btn) => btn.addEventListener('click', () => {
+            courant = Math.max(courant - 1, 0);
+            afficher();
+        }));
+
+        afficher();
+    });
 });

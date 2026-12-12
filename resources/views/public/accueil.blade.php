@@ -315,12 +315,12 @@
     <section class="animated-gradient-banner px-gutter-lg py-section-lg text-on-primary lg:px-gutter-xl">
         <div class="mx-auto max-w-5xl text-center">
             <span class="mb-gutter-md inline-block rounded-full bg-gold px-gutter-md py-gutter-xs font-label text-label-sm text-on-gold">Appel à projets ouvert</span>
-            <h2 class="mb-gutter-md text-balance font-headline text-display-lg-mobile text-on-primary md:text-display-lg">Fonds « Nouvelles Constellations Créatives 2027 »</h2>
+            <h2 class="mb-gutter-md text-balance font-headline text-display-lg-mobile text-on-primary md:text-display-lg">{{ $appel?->titre ?? 'Fonds « Nouvelles Constellations Créatives 2027 »' }}</h2>
             <p class="mx-auto mb-gutter-xl max-w-2xl text-body-lg text-on-primary/90">
-                Soutien exceptionnel pour les projets hybrides mêlant arts vivants, numérique et savoir-faire.
+                {{ $appel ? \Illuminate\Support\Str::limit($appel->description, 160) : 'Soutien exceptionnel pour les projets hybrides mêlant arts vivants, numérique et savoir-faire.' }}
             </p>
 
-            <div id="countdown-box" data-date="2027-02-28T23:59:00" class="mb-gutter-xl inline-grid grid-cols-4 gap-gutter-md" aria-label="Compte à rebours avant clôture">
+            <div id="countdown-box" data-date="{{ $appel ? $appel->date_limite->copy()->endOfDay()->format('Y-m-d\TH:i:s') : '2027-02-28T23:59:00' }}" class="mb-gutter-xl inline-grid grid-cols-4 gap-gutter-md" aria-label="Compte à rebours avant clôture">
                 @foreach ([['cd-days', 'Jours'], ['cd-hours', 'Heures'], ['cd-mins', 'Min'], ['cd-secs', 'Sec']] as [$id, $nom])
                     <div class="min-w-16 rounded-md border border-gold/40 bg-primary-deep/75 px-gutter-md py-gutter-sm">
                         <span id="{{ $id }}" class="block font-headline text-headline-lg tabular-nums text-gold">00</span>
@@ -330,7 +330,7 @@
             </div>
 
             <div>
-                <a href="{{ $vers('appels.index') }}" class="btn-shine magnetic-btn relative inline-flex items-center gap-gutter-sm overflow-hidden rounded bg-gold px-gutter-xl py-gutter-md font-label text-label-lg text-on-gold shadow-lg transition-transform duration-state-change hover:-translate-y-0.5 hover:bg-gold-light">
+                <a href="{{ $appel && Route::has('appels.show') ? route('appels.show', $appel->id) : $vers('appels.index') }}" class="btn-shine magnetic-btn relative inline-flex items-center gap-gutter-sm overflow-hidden rounded bg-gold px-gutter-xl py-gutter-md font-label text-label-lg text-on-gold shadow-lg transition-transform duration-state-change hover:-translate-y-0.5 hover:bg-gold-light">
                     <span>Déposer un dossier de candidature</span>
                     <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
                 </a>
