@@ -7,6 +7,8 @@ use App\Http\Controllers\Admin\DocumentController;
 use App\Http\Controllers\Admin\EvenementController;
 use App\Http\Controllers\Admin\ArtisteController;
 use App\Http\Controllers\Admin\OeuvreController;
+use App\Http\Controllers\Admin\DirectionController;
+use App\Http\Controllers\Admin\MembreController;
 /*
 |--------------------------------------------------------------------------
 | Routes de l'espace ADMINISTRATION — fichier de la personne A
@@ -38,4 +40,12 @@ Route::middleware(['auth', 'admin'])
         Route::resource('oeuvres', OeuvreController::class)
             ->except('show')
             ->parameters(['oeuvres' => 'oeuvre']);
+
+        Route::resource('directions', DirectionController::class)
+            ->except('show')
+            ->parameters(['directions' => 'direction']);
+
+        Route::resource('membres', MembreController::class)
+            ->except('show')
+            ->parameters(['membres' => 'membre']);    
     });
