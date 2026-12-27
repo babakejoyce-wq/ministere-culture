@@ -1,26 +1,23 @@
-# Trois petits ajouts à la main (tes fichiers, personne A)
+# Un seul ajout à la main : routes/admin.php (personne A)
 
-## 1. routes/admin.php
 En haut, avec les autres « use » :
-    use App\Http\Controllers\Admin\DirectionController;
-    use App\Http\Controllers\Admin\MembreController;
+    use App\Http\Controllers\Admin\AppelProjetController;
+    use App\Http\Controllers\Admin\CandidatureController;
+    use App\Http\Controllers\Admin\MessageController;
 
-Dans le groupe, sous les routes de la galerie :
-    Route::resource('directions', DirectionController::class)
+Dans le groupe, sous les routes des membres :
+    Route::resource('appels-projets', AppelProjetController::class)
         ->except('show')
-        ->parameters(['directions' => 'direction']);
+        ->parameters(['appels-projets' => 'appel_projet']);
 
-    Route::resource('membres', MembreController::class)
-        ->except('show')
-        ->parameters(['membres' => 'membre']);
+    Route::resource('candidatures', CandidatureController::class)
+        ->only(['index', 'show', 'destroy']);
+    Route::patch('candidatures/{candidature}/statut', [CandidatureController::class, 'changerStatut'])
+        ->name('candidatures.statut');
 
-## 2. resources/views/layouts/admin.blade.php — liens du menu
-Dans le <nav>, sous le lien « Œuvres » :
-    <a href="{{ route('admin.directions.index') }}" class="hover:underline">Directions</a>
-    <a href="{{ route('admin.membres.index') }}" class="hover:underline">Membres</a>
+    Route::resource('messages', MessageController::class)
+        ->only(['index', 'show', 'destroy']);
+    Route::patch('messages/{message}/non-lu', [MessageController::class, 'marquerNonLu'])
+        ->name('messages.non-lu');
 
-## 3. resources/views/layouts/admin.blade.php — message d'erreur
-Juste sous le bloc @if (session('success')) ... @endif, ajouter :
-    @if (session('error'))
-        <div class="mb-4 rounded bg-red-100 text-red-800 px-4 py-2">{{ session('error') }}</div>
-    @endif
+Le menu et le tableau de bord affichent ces modules tout seuls dès que les routes existent.
