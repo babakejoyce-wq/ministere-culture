@@ -9,6 +9,9 @@ use App\Http\Controllers\Admin\ArtisteController;
 use App\Http\Controllers\Admin\OeuvreController;
 use App\Http\Controllers\Admin\DirectionController;
 use App\Http\Controllers\Admin\MembreController;
+use App\Http\Controllers\Admin\AppelProjetController;
+use App\Http\Controllers\Admin\CandidatureController;
+use App\Http\Controllers\Admin\MessageController;
 /*
 |--------------------------------------------------------------------------
 | Routes de l'espace ADMINISTRATION — fichier de la personne A
@@ -47,5 +50,19 @@ Route::middleware(['auth', 'admin'])
 
         Route::resource('membres', MembreController::class)
             ->except('show')
-            ->parameters(['membres' => 'membre']);    
+            ->parameters(['membres' => 'membre']);  
+            
+        Route::resource('appels-projets', AppelProjetController::class)
+            ->except('show')
+            ->parameters(['appels-projets' => 'appel_projet']);
+
+        Route::resource('candidatures', CandidatureController::class)
+            ->only(['index', 'show', 'destroy']);
+        Route::patch('candidatures/{candidature}/statut', [CandidatureController::class, 'changerStatut'])
+             ->name('candidatures.statut');
+
+        Route::resource('messages', MessageController::class)
+              ->only(['index', 'show', 'destroy']);
+        Route::patch('messages/{message}/non-lu', [MessageController::class, 'marquerNonLu'])
+            ->name('messages.non-lu');
     });
